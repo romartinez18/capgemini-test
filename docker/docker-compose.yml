@@ -1,7 +1,7 @@
+name: capgemini-test
 services:
   mockserver:
     image: mockserver/mockserver:latest
-    container_name: mockserver
     ports:
       - "1080:1080"
     environment:
@@ -16,7 +16,6 @@ services:
 
   postgres:
     image: postgres:17
-    container_name: postgres_db
     restart: always
     ports:
       - "5432:5432"
