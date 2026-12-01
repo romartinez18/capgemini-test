@@ -68,7 +68,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"message\": \"message\"\n}",
+					"raw": "{\"email\":\"email@email.com\",\"message\":\"usuario guardado\"}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -96,7 +96,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n    \"dni\": \"222222\"\n}",
+					"raw": "{\"phone\":\"677998899\",\"message\":\"usuario guardado\"}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -104,14 +104,14 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:1080/check-dni",
+					"raw": "http://localhost:1080/sms",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "1080",
 					"path": [
-						"check-dni"
+						"sms"
 					]
 				}
 			},

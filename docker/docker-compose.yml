@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mockserver:
     image: mockserver/mockserver:latest
@@ -9,11 +7,15 @@ services:
     environment:
       MOCKSERVER_LOG_LEVEL: INFO
       MOCKSERVER_INITIALIZATION_JSON_PATH: /config/init.json
+      MOCKSERVER_ENABLE_CORS_FOR_ALL_RESPONSES: "true"
+      MOCKSERVER_CORS_ALLOW_ORIGIN: http://localhost:8080
+      MOCKSERVER_CORS_ALLOW_METHODS: "GET, POST, PATCH, OPTIONS"
+      MOCKSERVER_CORS_ALLOW_HEADERS: "Accept, Content-Type"
     volumes:
       - ./mockserver-config:/config
 
   postgres:
-    image: postgres:latest
+    image: postgres:17
     container_name: postgres_db
     restart: always
     ports:
@@ -24,6 +26,35 @@ services:
       POSTGRES_DB: users
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    image: maven:3.9.16-eclipse-temurin-17
+    working_dir: /workspace
+    command: ["mvn", "clean", "spring-boot:run"]
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/users
+      DB_USERNAME: user
+      DB_PASSWORD: password
+      MOCK_SERVER_URL: http://mockserver:1080
+      RATE_LIMIT_CAPACITY: "${RATE_LIMIT_CAPACITY:-20}"
+      RATE_LIMIT_REFILL_PER_SECOND: "${RATE_LIMIT_REFILL_PER_SECOND:-10}"
+    volumes:
+      - ..:/workspace
+      - maven_cache:/root/.m2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mockserver:
+        condition: service_started
 
 volumes:
   postgres_data:
+  maven_cache:
